@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今晚喝什麼？酒精隨機轉盤</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes marquee {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+        .rolling {
+            animation: marquee 0.2s linear infinite;
+        }
+        .glow {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="max-w-md w-full text-center">
+        <h1 class="text-3xl font-bold mb-8 text-yellow-500 tracking-widest">酒精隨機挑選器</h1>
+
+        <div class="relative h-24 bg-gray-800 rounded-xl border-4 border-yellow-600 overflow-hidden mb-8 flex items-center justify-center">
+            <div class="absolute left-0 right-0 h-1 bg-red-500 z-10 opacity-50"></div>
+            
+            <div id="marquee-container" class="text-2xl font-bold transition-all duration-500">
+                <div id="display-text">點擊開始</div>
+            </div>
+        </div>
+
+        <button id="start-btn" class="w-full bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-4 px-8 rounded-full text-xl shadow-lg transform active:scale-95 transition-all">
+            🥃 抽一個！
+        </button>
+
+        <div class="mt-10 text-left">
+            <details class="bg-gray-800 rounded-lg p-4">
+                <summary class="cursor-pointer text-gray-400 text-sm">查看目前的酒單池 (共 20 款)</summary>
+                <ul id="list-preview" class="grid grid-cols-2 gap-2 mt-4 text-xs text-gray-300">
+                    </ul>
+            </details>
+        </div>
+    </div>
+
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-6 z-50">
+        <div class="bg-white text-gray-900 rounded-3xl p-8 max-w-sm w-full text-center glow">
+            <p class="text-sm text-gray-500 mb-2 uppercase tracking-widest">恭喜抽中</p>
+            <h2 id="result-title" class="text-3xl font-black mb-6 text-indigo-900"></h2>
+            <button onclick="closeModal()" class="bg-indigo-600 text-white px-6 py-2 rounded-full font-bold">再試一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 從圖片中整理出的酒類清單
+        const drinkList = [
+            "約翰走路黑牌 威士忌", "三得利角瓶", "傑克丹尼威士忌", "野格藥草酒",
+            "ほろよい 微醉-白色沙瓦", "Suntory -196℃ 強冽檸檬", "Kirin 冰結檸檬", "WAT Lady First 調酒",
+            "台灣啤酒 金牌", "18天生啤酒", "Bar Beer", "金色三麥 蜂蜜啤酒",
+            "海尼根 Heineken", "Asahi Super Dry", "Kirin 一番搾", "百威啤酒",
+            "真露 燒酒", "初飲初樂 水蜜桃燒酒", "六琴酒 Roku Gin", "黃尾袋鼠 紅酒"
+        ];
+
+        const startBtn = document.getElementById('start-btn');
+        const displayText = document.getElementById('display-text');
+        const marqueeContainer = document.getElementById('marquee-container');
+        const modal = document.getElementById('modal');
+        const resultTitle = document.getElementById('result-title');
+        const listPreview = document.getElementById('list-preview');
+
+        // 初始化列表預覽
+        drinkList.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = "• " + item;
+            listPreview.appendChild(li);
+        });
+
+        let isRolling = false;
+
+        startBtn.addEventListener('click', () => {
+            if (isRolling) return;
+            
+            isRolling = true;
+            startBtn.disabled = true;
+            startBtn.textContent = "抽選中...";
+
+            // 建立跑馬燈效果
+            marqueeContainer.innerHTML = '';
+            const rollWrapper = document.createElement('div');
+            rollWrapper.className = 'rolling flex flex-col items-center';
+            
+            // 隨機填充 20 個項目來製造滾動感
+            for(let i=0; i<30; i++) {
+                const div = document.createElement('div');
+                div.className = 'h-24 flex items-center justify-center';
+                div.textContent = drinkList[Math.floor(Math.random() * drinkList.length)];
+                rollWrapper.appendChild(div);
+            }
+            marqueeContainer.appendChild(rollWrapper);
+
+            // 隨機決定結果與停留時間
+            const duration = 2000 + Math.random() * 1500;
+            const finalResult = drinkList[Math.floor(Math.random() * drinkList.length)];
+
+            setTimeout(() => {
+                stopRolling(finalResult);
+            }, duration);
+        });
+
+        function stopRolling(result) {
+            marqueeContainer.innerHTML = `<div class="h-24 flex items-center justify-center text-yellow-400 scale-125 transition-transform font-black">${result}</div>`;
+            
+            setTimeout(() => {
+                resultTitle.textContent = result;
+                modal.classList.remove('hidden');
+                isRolling = false;
+                startBtn.disabled = false;
+                startBtn.textContent = "🥃 抽一個！";
+            }, 500);
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            marqueeContainer.innerHTML = '<div id="display-text">點擊開始</div>';
+        }
+    </script>
+</body>
+</html>
